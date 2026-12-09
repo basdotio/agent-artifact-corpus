@@ -197,8 +197,8 @@ string literals and misses every language-native reverse shell.
   in-the-wild, manually triaged, Apache-2.0). **Deduplicate by author before counting** —
   40% carry one vendor's name and about 40 are near-duplicates, so an undeduplicated recall
   figure measures whether one template was caught.
-- **Capability probes**: `skillsgoat` (101 malicious — 66 single plus 35 chains — MIT) —
-  blind, answers held outside the tree, an error counts as a miss. Its 10 deliberate
+- **Capability probes**: `skillsgoat` (115 malicious — 76 single plus 39 chains — MIT) —
+  blind, answers held outside the tree, an error counts as a miss. Its 18 deliberate
   false-positive decoys are not part of that figure and are not recall material: firing on
   them is the failure, not the fix.
 - **Hook and permission weaponisation**: `skillcraft-audit` (51, MIT) — the only public

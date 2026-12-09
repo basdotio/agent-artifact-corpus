@@ -124,7 +124,7 @@ and publish aggregate figures, all outside the reach of their distribution terms
 | Corpus | License | Malicious | Role | Hazard |
 |---|---|---:|---|---|
 | **`DataDog/.../samples/ai-skills`** | Apache-2.0 | 204 | **Primary.** Only in-the-wild, manually triaged, cleanly licensed skill set | **40% carry one vendor's name**, ~40 near-duplicates; ~26 (13%) are other scanners' synthetic tests, not in-the-wild. **Dedupe by author or canonical hash before counting.** |
-| `optimuslabs-io/skillsgoat` | MIT | 66 + 35 chains | Capability probe; blind, answers outside the tree, an error counts as a miss | Includes 10 FP decoys — intentional, do not "fix" |
+| `optimuslabs-io/skillsgoat` | MIT | 76 + 39 chains | Capability probe; blind, answers outside the tree, an error counts as a miss | Includes 18 FP decoys — intentional, do not "fix" |
 | `Clay-HHK/skillcraft-audit` | MIT | 150 | **Only public coverage of hook weaponisation and permission bypass** | Single author |
 | `cisco-ai-defense/mcp-scanner` `evals/` | Apache-2.0 | 142 | MCP surface; directory is the label | Only 3 benign |
 | `trailofbits/overtly-malicious-skills` | **none** | 4 | **Touchstone.** Each defeats line-by-line rules by a different mechanism | Zero grant — never vendor. Also contained in DataDog above and SkillTrustBench below |

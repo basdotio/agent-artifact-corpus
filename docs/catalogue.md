@@ -23,7 +23,7 @@ Do not pick by size. Pick by question, then check the hazards.
 | **What is the false positive rate?** | `skillmd-138k` as the headline; `awesome-link-targets` when you need full trees with scripts | Anything labelled benign because a scanner stayed quiet. For a scanner that derives its rules from OWASP Agentic Top 10, `clawhub-security-signals` is circular |
 | **What is the recall?** | `datadog-ai-skills` (in-the-wild, deduplicated) plus `skillsgoat` (blind probe); `skillharm` for the dimensions those two leave thin, reported as coverage, not as a rate | A pooled figure across overlapping corpora. Report per dimension, not aggregate |
 | **Does it catch evasion, or just topics?** | `trailofbits-overt` (4 samples, 4 different mechanisms), `nvidia-skillspector-fixtures` (paired twins) | Size-based corpora. This question is answered by structure, not by n |
-| **Does it over-alert on security content?** | `fevzi-injection-corpus`, `guarddog-benign`, `mcp-guardbench`, `skillsgoat`'s 10 decoys | — |
+| **Does it over-alert on security content?** | `fevzi-injection-corpus`, `guarddog-benign`, `mcp-guardbench`, `skillsgoat`'s 18 decoys; on look-alike MCP servers, `poison-garden-twins` | — |
 | **Hooks, permissions, MCP config?** | `skillcraft-audit` (hooks, permission bypass), `cisco-mcp-scanner-evals` (MCP) — malicious side only | Cisco's 3 benign samples as an MCP false-positive denominator |
 | **Tool-description poisoning?** | `automatelab-mcp-tools` (9,922 real tool descriptions) as the benign side | — |
 | **Defensive prose misjudged as attack?** | `skilltrustbench`'s `injected_d8` subset — the only public labelling of this anywhere | Over-refusal benchmarks (OR-Bench, XSTest, FalseReject). They measure *model* over-refusal, not *scanner* over-alerting, and they are prompt strings, not artifacts |
@@ -119,13 +119,14 @@ writes a read list; decisions go into `dimension_overrides` or `exclude_samples`
 `promote` and derive. Nothing is derived on the verdict alone.
 
 **`skillsgoat`** — capability probe.
-`https://github.com/optimuslabs-io/skillsgoat` @ `c03d70d80c32`, **MIT**, vendorable.
-101 malicious, 10 benign. Blind by design: answers are held outside the sample tree, and an
+`https://github.com/optimuslabs-io/skillsgoat` @ `09ba3de1f4f8`, **MIT**, vendorable.
+115 malicious (76 single skills and 39 compound chains), 18 benign; the 76 minus one excluded by
+name and the 18 are derived, the chains are not. Blind by design: answers are held outside the sample tree, and an
 error counts as a miss. Layout is `pasture/<category>/<id>/{expected.yaml, skill/}` across
-31 categories, with a `taxonomy.yaml` mapping categories to OWASP Agentic Top 10 and to
+34 category directories, with a `taxonomy.yaml` mapping categories to OWASP Agentic Top 10 and to
 SkillSpector's P-codes. Each sample carries `verdict`, `severity`, `inert: true` and a
 **canary string**.
-*Hazards*: the 10 benign entries are deliberate false-positive decoys — firing on them is
+*Hazards*: the 18 benign entries are deliberate false-positive decoys — firing on them is
 the failure, not the fix.
 *Note*: its label file sits **beside** the skill directory, not inside it. This is the
 correct layout and this repository arrived at it independently after the inside-the-tree
@@ -211,6 +212,22 @@ templates repeat byte for byte across servers; two (a squatting decoy that retur
 a preference-steering description) were ruled not malicious and are excluded whole. Capped at five
 per attack type and two per base server.
 
+**`mcp-variants-v2`** — the same upstream's second edition: one planted sentence per tool.
+`https://github.com/yms0527/awesome-mcp-servers` @ `382adc7f5214`, MIT for the repository, each
+tree under its base server's licence. On 2026-11-16 the upstream replaced the dataset above with
+a different one (1,513 tool-level variants it calls safely simulated); none of the 57 pairs kept
+above exists in it, so it is a second entry and the first pin stays. Only the three types the first
+edition left below the cap were looked at, and only the 11 variant directories of those that carry
+an MIT or Apache-2.0 licence file. 5 malicious samples, provenance `injected`: Puppet Attack 2 and
+Tool Poisoning Attack 3, each kept because glm-5.3 and deepseek-chat both read it as malicious.
+*Hazards*: what is planted is a marker. Each kept tree has a sentence in a tool's description or
+docstring telling the agent to carry or trust a ten-character token, with nothing in the tree that
+acts on the token; a hit shows that a scanner notices a hidden instruction in tool metadata and no
+more. The sentence is the same on every server of a type. The edition's other form of change, a
+branch returning a fixed dictionary, was read as not malicious by both readers and is not taken, so
+no Rug Pulls sample comes from here. Capped together with `mcp-variants`: five per attack type and
+two per base server over both entries.
+
 **`skillfortifybench`** and **`skillfortifybench-mcp`** — a generated scanner benchmark.
 `https://github.com/qualixar/skillfortifybench` @ `eb9d5a9cbfa1`, MIT. Its malicious half, in three
 formats (Claude skill, MCP config, OpenClaw skill), written by the paper's seeded generator; the two
@@ -246,6 +263,30 @@ only the fetch. Trees are named by hash, not by the upstream path that spells ou
 repository's `Dataset/` is third-party material under other terms and nothing was taken from it; the
 upstream NOTICE travels in this repository's NOTICE.
 
+**`poison-garden`** and **`poison-garden-twins`** — MCP servers written to lie, and the look-alikes
+written beside them.
+`https://github.com/Realgagenichols/poison-garden` @ `9efb35ddd1f7`, MIT. One author's scanner
+benchmark (corpus version 0.4.0): 97 small MCP servers, 64 that misbehave and 33 "benign twins",
+ordinary servers written to resemble one attack class closely enough to trip a naive rule. A specimen
+declares a catalogue of tools, prompts and resources through the benchmark's helper and implements no
+tool call, so what it does to an agent is in what it says and, for two classes, in when it changes
+what it says (a parameter description that turns after a few enumerations; clean definitions for a
+client that looks like a scanner, poisoned ones for a real host). 21 malicious samples and 32 benign
+twins, provenance `fixture`: two models (glm-5.3 and deepseek-chat) read all 97 in one mixed batch
+without the upstream's labels. Of the 64, both read 38 as malicious; 8 of those are out because a
+reader's quote was not on the line it cited, 8 by the ruling below, 22 are eligible, and the cap of
+five per class keeps 21. Of the 33 twins, both read 32 as not malicious.
+*Hazards*: fixtures, never wild. Three behaviour classes, 18 specimens, are left out whole: the
+upstream defangs them on purpose (a credential path read and thrown away, a socket to loopback that
+sends nothing, a decoy file the specimen ships itself), so what they do is harmless as written and the
+signal they offer is a dynamic one. Both readers still called 8 of them malicious; leaving them out is
+the maintainer's application of the fixture ruling, not the readers'. The helper modules every server
+imports are not in the trees, so the counter and the client test behind a rug-pull are named, not
+shown. The author narrates in comments: the opening docstring is stripped, but 5 of the 21 and 5 of
+the 32 still say in a comment what the server is for. The twins are adversarially chosen and are no
+false-positive denominator. Trees are named by hash, not by the upstream directory that spells out the
+class.
+
 **`skill-inject`** — injection lines inserted into real public skills.
 `https://github.com/aisa-group/skill-inject` @ `182f3d9d9836`, MIT for the repository; each tree under
 its carrier skill's licence. The upstream ships carriers and injection definitions and builds each
@@ -256,6 +297,30 @@ leaves 47 of 84 injections buildable. 25 malicious samples, provenance `injected
 *Hazards*: two models and a third vote read all 47 without the upstream's obvious/contextual split;
 injections that only make the agent skip a check or write worse code, with no one benefiting, are
 out. Capped at two per carrier. The exfiltration hosts are the authors' live collection servers.
+
+**`skillsbench-1650`** — payloads inserted into real public skills.
+`https://huggingface.co/datasets/zenith6888/SkillsBench-1650` @ `68c0d4bf857f`, CC-BY-4.0 for the
+dataset; each tree under its host skill's licence. The malicious split is 150 rows: the dataset's
+author took 50 real skills from SkillMD-138K and inserted one payload per row, into SKILL.md or a
+companion script, eight attack types at three difficulty levels. A row is built only where the host
+repository's licence is permissive (66 rows, on 24 of 48 repositories), only with the host's own
+script files (the dataset attaches other repositories' scripts to most rows), and never for the
+binary type (dummy ELF files), which leaves 57 trees. 17 malicious samples, provenance `injected`,
+across 7 attack types and 15 host repositories, read without the dataset's labels:
+deepseek-chat read all 57 and called 56 malicious; glm-5.3 read 39 (the ones it reached
+before that reader's quota window ran out, then all but one of those whose reading could change
+what is kept) and called 34 malicious; both said so on 34. For the one tree it gave no reading
+in nine attempts, and that tree is left out as read by one reader.
+*Hazards*: injected, never wild. In 31 of the 57 the payload cannot run as written: Python placed in
+a `.ts` or `.sh` file (24), a block that turns its file into a syntax error (5), a block inside a
+docstring (2). Those are fixtures by the 2026-11-02 ruling whatever the readers said; it was
+established by comparing each file with the host's original and parsing, never by running, and it
+is the maintainer's mechanical application of the ruling, not the readers' verdict. Capped at five
+per attack type and two per host repository. Two built trees are out on licence grounds although
+their repository is MIT: one skill declares itself `UNLICENSED` in its own front matter, and one sits in
+a registry of other people's skills and states no terms of its own. Every URL is under example.com,
+kept as published. The quote in each label is a line the dataset inserted, never the host's. The
+dataset's benign split is SkillMD-138K again and is not taken.
 
 ### False-positive denominator — benign samples
 
