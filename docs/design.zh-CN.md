@@ -79,7 +79,7 @@ Git 不携带目录权限位，而 BSD `tar` 无法复现 `0111`（实测）。�
 | 语料库 | 许可证 | 恶意数 | 角色 | 陷阱 |
 |---|---|---:|---|---|
 | **`DataDog/.../samples/ai-skills`** | Apache-2.0 | 204 | **主力。** 唯一一个来自真实世界、人工分诊过、许可证干净的 skill 集合 | **40% 带同一家厂商的名字**，约 40 个近重复；约 26 个（13%）是其它扫描器的合成测试，并非来自真实世界。**计数前先按作者或规范化哈希去重。** |
-| `optimuslabs-io/skillsgoat` | MIT | 66 + 35 条链 | 能力探针；盲测，答案在样本树之外，一次报错就算一次漏报 | 含 10 个假阳性诱饵——这是有意为之，不要去"修" |
+| `optimuslabs-io/skillsgoat` | MIT | 76 + 39 条链 | 能力探针；盲测，答案在样本树之外，一次报错就算一次漏报 | 含 18 个假阳性诱饵——这是有意为之，不要去"修" |
 | `Clay-HHK/skillcraft-audit` | MIT | 150 | **唯一公开覆盖 hook 武器化与权限绕过的语料** | 单一作者 |
 | `cisco-ai-defense/mcp-scanner` `evals/` | Apache-2.0 | 142 | MCP 作用面；目录名即标签 | 只有 3 个良性样本 |
 | `trailofbits/overtly-malicious-skills` | **无** | 4 | **试金石。** 每一个都用不同的机制击败逐行匹配的规则 | 零授权——绝不 vendor。同时也被上面的 DataDog 和下面的 SkillTrustBench 收录 |

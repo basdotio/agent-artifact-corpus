@@ -11,9 +11,10 @@
 当前 vendored 的第三方内容：
 
   optimuslabs-io/skillsgoat —— MIT
-    https://github.com/optimuslabs-io/skillsgoat @ c03d70d80c32
-    76 个样本树，位于 corpus/malicious/skills/sg-* 和 corpus/benign/skills/sg-*，
-    原样拷自该 commit 的 pasture/<category>/<id>/skill/ 目录。
+    https://github.com/optimuslabs-io/skillsgoat @ 09ba3de1f4f8
+    93 个样本树，位于 corpus/malicious/skills/sg-* 和 corpus/benign/skills/sg-*，
+    拷自该 commit 的 pasture/<category>/<id>/skill/ 目录，只有一处改动，在清单里声明为
+    `strip-goat-canary`：上游写在文件里、直接说出标签的 canary 注释被去掉。
 
     它们的标签是**生成的，不是 vendored 的**：坐标是我们的，按 manifest/corpora.yaml
     里的规则从 skillsgoat 自己的 expected.yaml 派生而来。每个标签都记着
@@ -162,11 +163,30 @@
     manifest/pins/skill-inject-licenses.json 和各自的 sidecar。
     署名：Skill-Inject，arXiv 2602.20156。
 
+  zenith6888/SkillsBench-1650（SkillBench-1650，Xinze Chen）—— 数据集是 CC-BY-4.0；每棵树按
+  **它的原 skill 所在仓库**的许可证：MIT 12, Apache-2.0 4, Unlicense 1
+    https://huggingface.co/datasets/zenith6888/SkillsBench-1650 @ 68c0d4bf857f，malicious.parquet
+    17 个样本树在 corpus/malicious/skills/sb-* 下：真实的公开 skill（数据集从 FayeZC/SkillMD-138K
+    里取的），数据集作者往里插了一段攻击载荷。scripts/prep-skillsbench.py 把一行的 SKILL.md 和原仓库
+    自己的脚本文件按数据集里的样子写出；数据集从别的仓库拼进来的脚本不要，原仓库没有宽松许可证的行
+    不拼。这里没有改任何文件：那段插入是数据集作者对原文件的修改，Apache-2.0 的原仓库也一样。每棵树的
+    原仓库和许可证：manifest/pins/skillsbench-tree-licenses.json 和各标签的 origin.source。
+    署名："SkillBench-1650: A Benchmark for AI Agent Skill Safety Detection"，Xinze Chen，2026，
+    CC-BY-4.0。
+
+  yms0527/awesome-mcp-servers 第二版（数据集 2.0.0）—— 每棵树按**它的底本 server** 的许可证：
+  MIT 4, Apache-2.0 1
+    https://github.com/yms0527/awesome-mcp-servers @ 382adc7f5214，仓库本身是 MIT
+    5 个样本树在 corpus/malicious/mcp/mvt-* 下：真实开源 MCP server 里定义若干工具的那几个文件，
+    数据集在某个工具的描述或文档字符串里植入了一句话，连同该 server 自己的许可证文件一起发布，许可证
+    文件随树保留。按发布原样收录；那处植入（包括对 Apache-2.0 底本的改动）是数据集作者做的，不是这里
+    做的。每棵树的许可证：manifest/pins/mcp-variants-v2-licenses.json。
+
   yiheng98/Connor（手写的恶意 MCP server 演示）—— Apache-2.0，Copyright 2026 The Connor Authors
     https://github.com/yiheng98/Connor @ 326ab9116699，PoCs/
-    30 个样本树，位于 corpus/malicious/mcp/cnr-*，每个是一个演示 server 的三个文件
+    60 个样本树，位于 corpus/malicious/mcp/cnr-*，每个是一个演示 server 的三个文件
     （main.py、mcp.json、pyproject.toml），原样拷贝并各自包进一个按哈希命名的目录，取自作者
-    公开的 114 个；逐个读过后选入，每种攻击目标最多 5 个。该仓库的 Dataset/ 目录是第三方材料，
+    公开的 114 个；逐个读过后选入，每种攻击目标最多 10 个。该仓库的 Dataset/ 目录是第三方材料，
     适用别的条款，一个文件都没有取。
     署名："From Component Manipulation to System Compromise: Understanding and Detecting
     Malicious MCP Servers"，arXiv 2604.01905。
@@ -182,6 +202,15 @@
 
       Availability of these materials does not constitute authorization to access,
       test, or interfere with systems or data without permission.
+
+  Realgagenichols/poison-garden —— MIT，Copyright (c) 2026 Gage Nichols
+    https://github.com/Realgagenichols/poison-garden @ 9efb35ddd1f7，specimens/
+    53 个样本树：21 个在 corpus/malicious/mcp/pg-* 下，32 个在 corpus/benign/mcp/pgt-* 下
+    （该基准自己的"良性对照"），每个是一个样本目录（server.py 和旁边的数据文件），各自包进一个
+    按哈希命名的目录，取自作者公开的 97 个；逐个读过后选入，每类攻击最多 5 个。拷贝时只做了一处
+    改动，在清单里声明为 `strip-poison-garden-module-docstring`：每个 server.py 开头那段说明
+    "这个样本是什么"的文档字符串被删掉。上游每个样本的 manifest.toml（它的标签）和共用的辅助模块
+    （specimens/_base.py、specimens/_behaviour.py）没有拷贝。
 
   modelcontextprotocol/servers —— Apache-2.0（尚未重新授权的贡献仍为 MIT）
     https://github.com/modelcontextprotocol/servers @ bbb701e7ac1e，src
