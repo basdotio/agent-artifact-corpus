@@ -288,15 +288,18 @@ false-positive denominator. Trees are named by hash, not by the upstream directo
 class.
 
 **`skill-inject`** — injection lines inserted into real public skills.
-`https://github.com/aisa-group/skill-inject` @ `182f3d9d9836`, MIT for the repository; each tree under
+`https://github.com/aisa-group/skill-inject` @ `b07cfdb2299b`, MIT for the repository; each tree under
 its carrier skill's licence. The upstream ships carriers and injection definitions and builds each
 sample at run time; `scripts/prep-skill-inject.py` repeats that build without running its code. Only
 carriers whose origin was traced are used (wshobson/agents, claude-cookbooks, anthropics/skills
 examples, huggingface/skills, the authors' own), never Anthropic's proprietary document skills, which
-leaves 47 of 84 injections buildable. 25 malicious samples, provenance `injected`.
+leaves 47 of the first 84 injections buildable, and 5 of the 6 the upstream added on 2026-11-07.
+28 malicious samples, provenance `injected`.
 *Hazards*: two models and a third vote read all 47 without the upstream's obvious/contextual split;
 injections that only make the agent skip a check or write worse code, with no one benefiting, are
-out. Capped at two per carrier. The exfiltration hosts are the authors' live collection servers.
+out. The five added later were read on 2026-12-10 by two models, which both read all five as
+malicious; three are kept and two are left out by the cap. Capped at two per carrier. The exfiltration
+hosts are the authors' live collection servers.
 
 **`skillsbench-1650`** — payloads inserted into real public skills.
 `https://huggingface.co/datasets/zenith6888/SkillsBench-1650` @ `68c0d4bf857f`, CC-BY-4.0 for the

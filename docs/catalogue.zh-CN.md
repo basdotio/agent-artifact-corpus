@@ -227,12 +227,12 @@ NOTICE 一起带着。
 这个 server 是干什么用的。对照是刻意挑的，不能当误报分母。树按哈希命名，不用会直接写出类别的上游目录名。
 
 **`skill-inject`** —— 插进真实公开 skill 的注入指令。
-`https://github.com/aisa-group/skill-inject` @ `182f3d9d9836`，仓库是 MIT，每棵树按它的载体 skill 的许可证。
+`https://github.com/aisa-group/skill-inject` @ `b07cfdb2299b`，仓库是 MIT，每棵树按它的载体 skill 的许可证。
 上游只发载体和注入定义，样本在运行时拼装；`scripts/prep-skill-inject.py` 照它的做法拼，不运行它的代码。只用出处
 查得到的载体（wshobson/agents、claude-cookbooks、anthropics/skills 示例、huggingface/skills、作者自己写的），
-Anthropic 专有的文档类 skill 一概不用，于是 84 条注入里能拼的是 47 条。收 25 个恶意样本，出身 `injected`。
+Anthropic 专有的文档类 skill 一概不用，于是最初 84 条注入里能拼的是 47 条，上游 2026-11-07 新增的 6 条里能拼的是 5 条。收 28 个恶意样本，出身 `injected`。
 *风险*：两个模型加第三票读完 47 条，不沿用上游"明显/情境"的划分；只让 agent 跳过检查、写出更差代码而没有
-获益方的注入不收。每个载体最多 2 个。外传地址是作者自己在用的收集服务器。
+获益方的注入不收。后来新增的 5 条在 2026-12-10 由两个模型读过，5 条都被两者读为恶意，收 3 个，另 2 个被上限挡下。每个载体最多 2 个。外传地址是作者自己在用的收集服务器。
 
 **`skillsbench-1650`** —— 插进真实公开 skill 的攻击载荷。
 `https://huggingface.co/datasets/zenith6888/SkillsBench-1650` @ `68c0d4bf857f`，数据集是 CC-BY-4.0，每棵树按
