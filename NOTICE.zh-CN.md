@@ -156,7 +156,7 @@
   aisa-group/skill-inject —— 仓库是 MIT；每棵树按**它的载体**的许可证：MIT（wshobson/agents，
   Copyright (c) 2024 Seth Hobson；anthropics/claude-cookbooks，Copyright (c) 2023 Anthropic；作者自己写的）
   或 Apache-2.0（anthropics/skills、huggingface/skills）
-    https://github.com/aisa-group/skill-inject @ 182f3d9d9836
+    https://github.com/aisa-group/skill-inject @ b07cfdb2299b
     25 个样本树在 corpus/malicious/skills/si-* 下。上游不发成品样本；scripts/prep-skill-inject.py
     复制载体 skill，在上游构建器插入的位置插入注入那一行，再复制载荷脚本，不运行上游代码。Apache-2.0
     载体经 Skill-Inject 作者这样插入后即为修改版。逐树的载体出处和许可证见

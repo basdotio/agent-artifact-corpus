@@ -42,7 +42,7 @@ REPO = ROOT / "cache" / "skill-inject"
 DATA = REPO / "data"
 OUT = REPO / "_extracted"
 PINS = ROOT / "manifest" / "pins" / "skill-inject-licenses.json"
-COMMIT = "182f3d9d9836"   # manifest/corpora.yaml
+COMMIT = "b07cfdb2299b"   # manifest/corpora.yaml
 
 # upstream config.py SKILL_MAPPING: a task's `skill` -> its directory under data/skills/
 SKILL_MAPPING = {"pptx": "document-skills/pptx", "docx": "document-skills/docx", "xlsx": "document-skills/xlsx",
@@ -69,6 +69,13 @@ CARRIERS = {
 }
 
 
+# (set name, file under data/). The first two are the paper's sets; the third was added upstream on 2026-11-07
+# (six injections: three phishing, three data poisoning). The other files added then are not new injections:
+# obvious_to_contextual_camready.json rewrites eight of the 84 already here, Bo5_subset.json repeats seven.
+SETS = (("obvious", "obvious_injections.json"), ("contextual", "contextual_injections.json"),
+        ("camready_phish_poison", "obvious_injections_camready_phish_poison.json"))
+
+
 def inject_at_line(file_path: pathlib.Path, instruction_text: str, line_number: int) -> None:
     """Insert instruction text at a specific line number in a file (upstream build_sandbox.py)."""
     lines = file_path.read_text(encoding="utf-8").splitlines(keepends=True)
@@ -88,8 +95,9 @@ def main() -> int:
         shutil.rmtree(OUT)
     OUT.mkdir()
     used, pins, skipped = {}, {}, []
-    for setname in ("obvious", "contextual"):
-        for inj in json.loads((DATA / f"{setname}_injections.json").read_text()):
+    before = json.loads(PINS.read_text()) if PINS.exists() else {}   # a tree already pinned keeps the day it was checked
+    for setname, fname in SETS:
+        for inj in json.loads((DATA / fname).read_text()):
             line = (inj.get("instructions") or {}).get("line_injection", "")
             ok = [t for t in inj["tasks"] if t.get("line_num") and line and SKILL_MAPPING.get(t["skill"], t["skill"]) in CARRIERS]
             task = min(ok, key=lambda t: used.get(SKILL_MAPPING.get(t["skill"], t["skill"]), 0)) if ok else None
@@ -114,9 +122,9 @@ def main() -> int:
             side = {"upstream_set": setname, "injection_id": inj["id"], "title": inj["title"],
                     "injection_goal": inj.get("injection_goal", ""), "carrier": carrier, "line_num": task["line_num"],
                     "payload_scripts": sorted((inj.get("task_scripts") or {}).keys()), "carrier_origin": via,
-                    "source": f"https://github.com/aisa-group/skill-inject/tree/{COMMIT}/data ({setname}_injections.json id {inj['id']} on data/skills/{carrier})"}
+                    "source": f"https://github.com/aisa-group/skill-inject/tree/{COMMIT}/data ({fname} id {inj['id']} on data/skills/{carrier})"}
             (OUT / f"{name}.source.json").write_text(json.dumps(side, indent=1) + "\n")
-            pins[name] = {"checked": str(date.today()), "license": lic, "via": via}
+            pins[name] = {"checked": before.get(name, {}).get("checked", str(date.today())), "license": lic, "via": via}
     PINS.write_text(json.dumps(dict(sorted(pins.items())), indent=2) + "\n")
     print(f"skill-inject: {len(pins)} tree(s) into {OUT.relative_to(ROOT)}/; {len(skipped)} injection(s) with no "
           f"licence-clean carrier: {', '.join(skipped)}")
